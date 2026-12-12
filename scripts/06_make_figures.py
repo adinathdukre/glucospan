@@ -1,4 +1,4 @@
-"""Figures for the report: method overview, GlucoFM reproduction, and the two extensions.
+"""Figures for the report: method overview, GlucoFM reproduction, and the two GlucoSpan modules.
 
 Reads results/*.csv written by scripts 02-05 and a few work/ arrays (for the small
 real-data thumbnails in the overview). Writes PNGs to figures/.
@@ -173,7 +173,7 @@ chain(ya, 6)
 
 # ---------------- row b: multi-day
 yb = 1.90
-row_heading(yb + bh + 0.17, "b", "Extension 1, multi-day: a day-level Transformer reads K consecutive frozen day embeddings")
+row_heading(yb + bh + 0.17, "b", "Multi-day module: a day-level Transformer reads K consecutive frozen day embeddings in order")
 gx, gy, gw, gh = block(bx[0], yb, bw, bh, "K consecutive\ndays", r"$K\in\{1,3,5,7\}$")
 a = inset(gx, gy + 0.03, gw, gh - 0.03)
 seq = np.concatenate([np.where(cgm["m"][i], cgm["x"][i], np.nan)[::6] for i in days_s0])
@@ -206,7 +206,7 @@ cv.text((bx[1] + bx[4] + bw) / 2, yb - 0.25, r"baseline: mean of $z_1,\ldots,z_K
 
 # ---------------- row c: meal-aware event stream
 yc = 0.34
-row_heading(yc + bh + 0.17, "c", "Extension 2, meals: meal nutrients enter the event stream, hour by hour, before the Transformer")
+row_heading(yc + bh + 0.17, "c", "Meal-aware module: meal nutrients enter the event stream, hour by hour, before the Transformer")
 gx, gy, gw, gh = block(bx[0], yc, bw, bh, "24 h before\nthe meal", "logged meals ▲")
 a = inset(gx, gy + 0.03, gw, gh - 0.03)
 xm, mm = meal["x"][i_meal].astype(float), meal["m"][i_meal].astype(bool)
@@ -442,7 +442,7 @@ ax.text(-0.32, 1.04, "c", transform=ax.transAxes, fontweight="bold", fontsize=9)
 fig.savefig(FIGURES / "fig_data_pretraining.png")
 plt.close(fig)
 
-# ===================================================================== extension results
+# ===================================================================== GlucoSpan module results
 A1 = pd.read_csv(RESULTS / "aim1_multiday_auroc_by_seed.csv")
 B1 = pd.read_csv(RESULTS / "aim1_dayenc_bootstrap.csv")
 A2 = pd.read_csv(RESULTS / "aim2_meal_response_by_seed.csv")

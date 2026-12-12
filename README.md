@@ -1,7 +1,7 @@
-<h1 align="center">GlucoSpan: Beyond the 24-Hour Window with Multi-Day and Meal-Aware Extensions of the GlucoFM CGM Foundation Model</h1>
+<h1 align="center">GlucoSpan: Making a CGM Foundation Model Meal-Aware and Multi-Day</h1>
 
 <p align="center">
-  <a href="https://github.com/adinathdukre/glucospan"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&pause=1200&color=2C6FB7&center=true&vCenter=true&width=720&lines=GlucoSpan%3A+GlucoFM+across+days+and+meals;Reproduce+GlucoFM+on+public+CGM+data;Extension+1%3A+a+day-level+Transformer+over+K+days;Extension+2%3A+meals+inside+the+event+stream" alt="Typing SVG" /></a>
+  <a href="https://github.com/adinathdukre/glucospan"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&pause=1200&color=2C6FB7&center=true&vCenter=true&width=720&lines=GlucoSpan%3A+GlucoFM+across+days+and+meals;Reproduce+GlucoFM+on+public+CGM+data;Meal-aware%3A+meals+inside+the+event+stream;Multi-day%3A+a+day-level+Transformer+over+K+days" alt="Typing SVG" /></a>
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@
 
 ## Overview
 
-[GlucoFM](https://arxiv.org/abs/2605.30865) encodes each 24-hour continuous glucose monitoring (CGM) day on its own, with a slow **state** stream and a residual **event** stream. **GlucoSpan** keeps the pretrained GlucoFM encoder frozen and extends its span across days and across meals. We first **reproduce GlucoFM** on public data and then test two extensions:
+[GlucoFM](https://arxiv.org/abs/2605.30865) encodes each 24-hour continuous glucose monitoring (CGM) day on its own, with a slow **state** stream and a residual **event** stream. **GlucoSpan** makes this foundation model meal-aware and multi-day while keeping its pretrained encoder frozen. We first **reproduce GlucoFM** on public data, then add two light modules:
 
 1. **Multi-day.** A day-level Transformer reads *K* consecutive frozen day embeddings, instead of averaging them.
 2. **Meals.** Logged meal nutrients enter the **event stream**, hour by hour, through a gated adapter, instead of being added after the encoder.
@@ -67,9 +67,9 @@ All pretraining data are public, and the evaluation cohort (CGMacros) is never s
 
 **Reproduction.** Pretrain on 1,383 public CGM days from 429 people, freeze the encoder, and evaluate it with the paper's linear-probe protocol (App. D.1) on the four CGMacros tasks of the paper's Table 3: 5-fold subject-grouped cross-validation × 10 fold permutations on non-overlapping 24 h windows.
 
-**Extension 1, day-level encoder (42K parameters).** Stack the frozen embeddings of *K* ∈ {1, 3, 5, 7} consecutive days, add a learned day position, apply a 1-layer Transformer (4 heads) with attention pooling. Baseline: mean of the day embeddings and a logistic probe.
+**Multi-day module (42K parameters).** Stack the frozen embeddings of *K* ∈ {1, 3, 5, 7} consecutive days, add a learned day position, apply a 1-layer Transformer (4 heads) with attention pooling. Baseline: mean of the day embeddings and a logistic probe.
 
-**Extension 2, meal-aware event stream (832 adapter parameters).** For a meal at time *t*, take the 24 h before it, sum logged nutrients per hour (*n<sub>p</sub>*) and add the upcoming meal (*n<sub>t</sub>*) to the last hour:
+**Meal-aware module (832 adapter parameters).** For a meal at time *t*, take the 24 h before it, sum logged nutrients per hour (*n<sub>p</sub>*) and add the upcoming meal (*n<sub>t</sub>*) to the last hour:
 
 $$E'_p = E_p + \sigma(g)\,\big(W_h n_p + \mathbb{1}[p=24]\,W_u n_t\big), \qquad g_{\text{init}}=-2 .$$
 
@@ -90,7 +90,7 @@ Our encoder is pretrained on about 33,000 CGM hours, roughly a third of the pape
 
 <p align="center"><img src="figures/fig_reproduction.png" width="85%" alt="Reproduction"></p>
 
-**Extension 1, multi-day** (HbA1c ≥ 5.7%, 44 people, participant-level AUROC, mean ± SD over 5 seeds):
+**Multi-day module** (HbA1c ≥ 5.7%, 44 people, participant-level AUROC, mean ± SD over 5 seeds):
 
 | K days | CGM summaries | Mean of day embeddings (GlucoFM) | Day-level encoder (GlucoSpan) |
 |---|---:|---:|---:|
@@ -101,9 +101,9 @@ Our encoder is pretrained on about 33,000 CGM hours, roughly a third of the pape
 
 The day-level encoder is not reliably better than averaging (every paired 95% interval includes zero), and both are below simple CGM summaries. A likely reason is that GlucoFM normalises each day, so its embedding keeps the shape of the day but little of the glucose level that HbA1c reflects.
 
-<p align="center"><img src="figures/fig_aim1.png" width="90%" alt="Extension 1"></p>
+<p align="center"><img src="figures/fig_aim1.png" width="90%" alt="Multi-day module"></p>
 
-**Extension 2, meals** (2-h response to 1,267 meals from 44 people; MAE, mean ± SD over 5 seeds):
+**Meal-aware module** (2-h response to 1,267 meals from 44 people; MAE, mean ± SD over 5 seeds):
 
 | Model | Trained params | Peak rise (mg/dL) | iAUC (mg/dL·h) |
 |---|---:|---:|---:|
@@ -115,7 +115,7 @@ The day-level encoder is not reliably better than averaging (every paired 95% in
 
 Against late fusion, the meal-aware event stream lowers MAE by 0.93 mg/dL for peak rise (95% CI 0.48 to 1.43) and 1.31 mg/dL·h for iAUC (0.76 to 1.92), with 832 extra parameters. Giving late fusion the same meal history does not close the gap.
 
-<p align="center"><img src="figures/fig_aim2.png" width="95%" alt="Extension 2"></p>
+<p align="center"><img src="figures/fig_aim2.png" width="95%" alt="Meal-aware module"></p>
 
 ## ⛏️ Installation
 
@@ -144,8 +144,8 @@ python scripts/03_reproduce_glucofm_probe.py
 | Data | `01_prepare_data.py` | `work/*.npz`, `work/*.csv` | < 1 min |
 | Pretraining | `02_pretrain.py` | `results/pretrain_history.csv` | about 5 min |
 | Reproduction | `03_reproduce_glucofm_probe.py` | `results/reproduction_glucofm_cgmacros.csv` | about 1 min |
-| Extension 1 | `04_aim1_multiday.py` | `results/aim1_*.csv` | about 12 min |
-| Extension 2 | `05_aim2_meal_response.py` | `results/aim2_*.csv` | about 15 min |
+| Multi-day module | `04_aim1_multiday.py` | `results/aim1_*.csv` | about 12 min |
+| Meal-aware module | `05_aim2_meal_response.py` | `results/aim2_*.csv` | about 15 min |
 | Figures | `06_make_figures.py` | `figures/*.png` | < 1 min |
 
 All seeds are fixed (pretraining seed 0; evaluation seeds 0 to 4; bootstrap seed 7220), so a rerun with the tested package versions reproduces the CSVs in `results/`.
@@ -177,7 +177,7 @@ figures/        figures of the report
 
 ```bibtex
 @misc{dukre2026glucospan,
-  title  = {GlucoSpan: Beyond the 24-Hour Window with Multi-Day and Meal-Aware Extensions of the GlucoFM CGM Foundation Model},
+  title  = {GlucoSpan: Making a CGM Foundation Model Meal-Aware and Multi-Day},
   author = {Dukre, Adinath},
   year   = {2026},
   note   = {CBIO7401 final project, MBZUAI},

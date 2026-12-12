@@ -1,0 +1,11 @@
+comparison,target,mae_diff,lo,hi
+meal_event - late_fusion,peak_rise,-0.933,-1.43,-0.48
+meal_event - late_fusion,iauc,-1.307,-1.919,-0.756
+meal_event - late_fusion_prior,peak_rise,-1.035,-1.846,-0.19
+meal_event - late_fusion_prior,iauc,-2.561,-3.554,-1.586
+late_fusion_prior - late_fusion,peak_rise,0.102,-0.787,0.977
+late_fusion_prior - late_fusion,iauc,1.254,0.238,2.275
+late_fusion - embedding,peak_rise,-2.916,-3.931,-1.885
+late_fusion - embedding,iauc,-3.324,-4.593,-2.093
+late_fusion - nutrition,peak_rise,-1.803,-3.457,-0.142
+late_fusion - nutrition,iauc,-2.426,-4.428,-0.375

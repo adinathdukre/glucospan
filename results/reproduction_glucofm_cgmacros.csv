@@ -1,0 +1,5 @@
+task,subjects,windows,folds,paper_roc,ours_roc,ours_roc_sd,summaries_roc,summaries_roc_sd,paper_pr,ours_pr,ours_pr_sd,summaries_pr,summaries_pr_sd
+diabetes_3class,45,395,50,78.7,71.7,3.0,74.2,2.4,65.9,57.2,3.3,62.5,2.7
+insulin_resistance,45,395,47,81.2,78.0,2.6,81.5,3.6,91.9,87.0,2.4,89.2,3.1
+hyperlipidemia,45,395,46,54.7,58.4,3.9,48.1,7.6,36.1,37.8,5.8,34.6,6.1
+obesity,45,395,49,62.6,70.2,2.8,67.6,3.8,64.9,69.7,4.9,66.0,5.1

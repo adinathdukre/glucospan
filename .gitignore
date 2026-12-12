@@ -1,0 +1,8 @@
+# data and intermediate files are not redistributed
+data_raw/
+work/
+*.pt
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
